@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/katalog_bloc.dart';
@@ -70,12 +71,19 @@ class KatalogFavoritePage extends StatelessWidget {
                                         errorBuilder: (context, error, stackTrace) =>
                                             _buildFallbackImage(context),
                                       )
-                                    : Image.asset(
-                                        parfum.imageUrl!,
-                                        fit: BoxFit.contain,
-                                        errorBuilder: (context, error, stackTrace) =>
-                                            _buildFallbackImage(context),
-                                      ))
+                                    : (parfum.imageUrl!.startsWith('assets/')
+                                        ? Image.asset(
+                                            parfum.imageUrl!,
+                                            fit: BoxFit.contain,
+                                            errorBuilder: (context, error, stackTrace) =>
+                                                _buildFallbackImage(context),
+                                          )
+                                        : Image.file(
+                                            File(parfum.imageUrl!),
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (context, error, stackTrace) =>
+                                                _buildFallbackImage(context),
+                                          )))
                                 : _buildFallbackImage(context),
                             Positioned(
                               top: 4,
@@ -140,6 +148,20 @@ class KatalogFavoritePage extends StatelessWidget {
                                   ),
                                 ],
                               ),
+                              const SizedBox(height: 8),
+                              if (parfum.deskripsiWangi != null)
+                                Expanded(
+                                  child: Text(
+                                    parfum.deskripsiWangi!,
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: Colors.white70,
+                                      height: 1.3,
+                                    ),
+                                  ),
+                                ),
                             ],
                           ),
                         ),

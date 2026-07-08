@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/parfum_bloc.dart';
@@ -55,12 +56,19 @@ class DetailParfumPage extends StatelessWidget {
                         fit: BoxFit.contain,
                         errorBuilder: (context, error, stackTrace) => _buildFallbackIcon(context),
                       )
-                    : Image.asset(
-                        parfum.imageUrl!,
-                        height: 250,
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) => _buildFallbackIcon(context),
-                      ),
+                    : (parfum.imageUrl!.startsWith('assets/')
+                        ? Image.asset(
+                            parfum.imageUrl!,
+                            height: 250,
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) => _buildFallbackIcon(context),
+                          )
+                        : Image.file(
+                            File(parfum.imageUrl!),
+                            height: 250,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) => _buildFallbackIcon(context),
+                          )),
               )
             else
               _buildFallbackIcon(context),
