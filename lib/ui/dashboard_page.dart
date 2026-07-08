@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/parfum_bloc.dart';
@@ -268,14 +269,23 @@ class _DashboardPageState extends State<DashboardPage> {
                               errorBuilder: (context, error, stackTrace) =>
                                   _buildFallbackIcon(context),
                             )
-                          : Image.asset(
-                              parfum.imageUrl!,
-                              width: 50,
-                              height: 50,
-                              fit: BoxFit.contain,
-                              errorBuilder: (context, error, stackTrace) =>
-                                  _buildFallbackIcon(context),
-                            ),
+                          : (parfum.imageUrl!.startsWith('assets/')
+                              ? Image.asset(
+                                  parfum.imageUrl!,
+                                  width: 50,
+                                  height: 50,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      _buildFallbackIcon(context),
+                                )
+                              : Image.file(
+                                  File(parfum.imageUrl!),
+                                  width: 50,
+                                  height: 50,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      _buildFallbackIcon(context),
+                                )),
                     )
                   : _buildFallbackIcon(context),
               title: Text(
@@ -313,6 +323,18 @@ class _DashboardPageState extends State<DashboardPage> {
                       ),
                     ],
                   ),
+                  if (parfum.deskripsiWangi != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      parfum.deskripsiWangi!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ],
                 ],
               ),
               // === POIN 5: Navigasi yang proper ===

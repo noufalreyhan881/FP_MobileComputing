@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 import '../bloc/parfum_bloc.dart';
 import '../bloc/parfum_event.dart';
 import '../models/parfum_model.dart';
@@ -17,6 +19,9 @@ class _AddParfumPageState extends State<AddParfumPage> {
   final _brandController = TextEditingController();
   final _categoryController = TextEditingController();
   final _ratingController = TextEditingController();
+  final _deskripsiController = TextEditingController();
+  String? _imagePath;
+  final ImagePicker _picker = ImagePicker();
 
   @override
   void dispose() {
@@ -24,7 +29,17 @@ class _AddParfumPageState extends State<AddParfumPage> {
     _brandController.dispose();
     _categoryController.dispose();
     _ratingController.dispose();
+    _deskripsiController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickImage() async {
+    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+    if (image != null) {
+      setState(() {
+        _imagePath = image.path;
+      });
+    }
   }
 
   void _simpanParfum() {
@@ -35,6 +50,8 @@ class _AddParfumPageState extends State<AddParfumPage> {
         brand: _brandController.text,
         category: _categoryController.text,
         rating: double.parse(_ratingController.text),
+        deskripsiWangi: _deskripsiController.text.isNotEmpty ? _deskripsiController.text : null,
+        imageUrl: _imagePath,
       );
 
       context.read<ParfumBloc>().add(AddParfum(newParfum));
@@ -55,6 +72,35 @@ class _AddParfumPageState extends State<AddParfumPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              GestureDetector(
+                onTap: _pickImage,
+                child: Container(
+                  height: 150,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Theme.of(context).primaryColor),
+                  ),
+                  child: _imagePath != null
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.file(
+                            File(_imagePath!),
+                            fit: BoxFit.cover,
+                          ),
+                        )
+                      : Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.add_a_photo, size: 40, color: Theme.of(context).primaryColor),
+                            const SizedBox(height: 8),
+                            const Text('Pilih Foto Parfum (Opsional)'),
+                          ],
+                        ),
+                ),
+              ),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _namaController,
                 decoration: const InputDecoration(
@@ -83,6 +129,16 @@ class _AddParfumPageState extends State<AddParfumPage> {
                   prefixIcon: Icon(Icons.category),
                 ),
                 validator: (value) => value == null || value.isEmpty ? 'Kategori tidak boleh kosong' : null,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _deskripsiController,
+                decoration: const InputDecoration(
+                  labelText: 'Deskripsi Wangi (Opsional)',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.notes),
+                ),
+                maxLines: 3,
               ),
               const SizedBox(height: 16),
               TextFormField(

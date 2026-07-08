@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/katalog_bloc.dart';
@@ -199,12 +200,19 @@ class KatalogPage extends StatelessWidget {
                                         errorBuilder: (context, error, stackTrace) =>
                                             _buildFallbackImage(context),
                                       )
-                                    : Image.asset(
-                                        parfum.imageUrl!,
-                                        fit: BoxFit.contain,
-                                        errorBuilder: (context, error, stackTrace) =>
-                                            _buildFallbackImage(context),
-                                      ))
+                                    : (parfum.imageUrl!.startsWith('assets/')
+                                        ? Image.asset(
+                                            parfum.imageUrl!,
+                                            fit: BoxFit.contain,
+                                            errorBuilder: (context, error, stackTrace) =>
+                                                _buildFallbackImage(context),
+                                          )
+                                        : Image.file(
+                                            File(parfum.imageUrl!),
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (context, error, stackTrace) =>
+                                                _buildFallbackImage(context),
+                                          )))
                                 : _buildFallbackImage(context),
                             // === POIN 6: Fitur Favorite (Wishlist) ===
                             // Tombol ini menampilkan status favorite (Hati merah/putih).
