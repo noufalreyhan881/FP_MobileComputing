@@ -1,8 +1,6 @@
 import 'package:equatable/equatable.dart';
+import '../models/parfum_model.dart';
 
-// TODO: Implementasikan KatalogState
-// Bikin abstract class KatalogState dan class-class state turunannya
-// contoh: KatalogInitial, KatalogLoading, KatalogLoaded, KatalogOffline, KatalogError
 abstract class KatalogState extends Equatable {
   const KatalogState();
   
@@ -10,5 +8,26 @@ abstract class KatalogState extends Equatable {
   List<Object> get props => [];
 }
 
-// TODO: Bikin class turunannya di bawah sini
 class KatalogInitial extends KatalogState {}
+
+class KatalogLoading extends KatalogState {}
+
+class KatalogLoaded extends KatalogState {
+  final List<ParfumModel> parfums;
+
+  const KatalogLoaded(this.parfums);
+
+  @override
+  List<Object> get props => [parfums];
+}
+
+class KatalogOffline extends KatalogState {}
+
+class KatalogError extends KatalogState {
+  final String message;
+
+  const KatalogError(this.message);
+
+  @override
+  List<Object> get props => [message];
+}
